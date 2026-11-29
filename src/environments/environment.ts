@@ -1,3 +1,3 @@
 export const environment = {
-  apiUrl: 'https://pequi-shorten.duckdns.org/api',
+  apiUrl: 'https://pequi-shorter.joaovictorcosta.com.br/api',
 };
