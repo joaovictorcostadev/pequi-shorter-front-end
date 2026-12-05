@@ -2,14 +2,13 @@ export interface UrlDtoResponse {
   id: number;
   name: string;
   external_url: string;
-  user_id: number;
+  user_id?: number | null;
   url: string;
 }
 
 export interface UrlDtoRequest {
   name?: string;
   external_url: string;
-  user_id?: number;
 }
 
 export interface ApiResponse<T> {

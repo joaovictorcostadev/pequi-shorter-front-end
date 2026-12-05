@@ -1,103 +1,228 @@
-<app-user-page-component>
-  <div class="url-form-container">
-    <app-page-title
-      title="Criar Novo Link"
-      subtitle="Encurte uma URL longa e compartilhe de forma simples e rápida"
-      backButtonText="Voltar para a listagem"
-      (backClick)="onCancel()"
-    ></app-page-title>
-
-    @if (errorMessage) {
-      <div class="alert alert-danger d-flex align-items-center my-3" role="alert">
-        <i class="fa fa-exclamation-circle me-2" aria-hidden="true"></i>
-        <div>{{ errorMessage }}</div>
+<ng-template #linkFormTemplate>
+  <form #urlForm="ngForm" (ngSubmit)="onSubmit(urlForm)" novalidate>
+    <!-- URL Original -->
+    <div class="form-field">
+      <label for="externalUrl" class="form-label fw-semibold">
+        URL de Destino <span class="text-danger">*</span>
+      </label>
+      <div class="input-group">
+        <span class="input-group-text">
+          <i class="fa fa-globe" aria-hidden="true"></i>
+        </span>
+        <input
+          type="url"
+          id="externalUrl"
+          name="externalUrl"
+          class="form-control"
+          [(ngModel)]="externalUrl"
+          required
+          placeholder="https://exemplo.com/pagina-muito-longa"
+          [disabled]="isLoading"
+          #urlInput="ngModel"
+          [class.is-invalid]="urlInput.invalid && (urlInput.dirty || urlInput.touched)"
+        />
       </div>
-    }
+      <div class="form-text">
+        Insira a URL completa para onde o usuário deve ser redirecionado.
+      </div>
+      @if (urlInput.invalid && (urlInput.dirty || urlInput.touched)) {
+        <div class="invalid-feedback d-block">
+          A URL de destino é obrigatória.
+        </div>
+      }
+    </div>
 
-    <div class="card form-card shadow-sm">
-      <div class="card-body p-4">
-        <form #urlForm="ngForm" (ngSubmit)="onSubmit(urlForm)" novalidate>
-          <!-- URL Original -->
-          <div class="mb-4">
-            <label for="externalUrl" class="form-label fw-semibold">
-              URL de Destino <span class="text-danger">*</span>
-            </label>
-            <div class="input-group">
-              <span class="input-group-text">
-                <i class="fa fa-globe" aria-hidden="true"></i>
-              </span>
-              <input
-                type="url"
-                id="externalUrl"
-                name="externalUrl"
-                class="form-control"
-                [(ngModel)]="externalUrl"
-                required
-                placeholder="https://exemplo.com/pagina-muito-longa"
-                [disabled]="isLoading"
-                #urlInput="ngModel"
-                [class.is-invalid]="urlInput.invalid && (urlInput.dirty || urlInput.touched)"
-              />
-            </div>
-            <div class="form-text">
-              Insira a URL completa para onde o usuário deve ser redirecionado.
-            </div>
-            @if (urlInput.invalid && (urlInput.dirty || urlInput.touched)) {
-              <div class="invalid-feedback d-block">
-                A URL de destino é obrigatória.
-              </div>
-            }
-          </div>
-
-          <!-- Código Customizado (Opcional) -->
-          <div class="mb-4">
-            <label for="customName" class="form-label fw-semibold">
-              Código Personalizado <span class="text-muted fw-normal">(Opcional)</span>
-            </label>
-            <div class="input-group">
-              <span class="input-group-text text-muted">/r/</span>
-              <input
-                type="text"
-                id="customName"
-                name="customName"
-                class="form-control"
-                [(ngModel)]="customName"
-                placeholder="meu-link-customizado"
-                maxlength="50"
-                [disabled]="isLoading"
-              />
-            </div>
-            <div class="form-text">
-              Deixe em branco para gerar um código aleatório exclusivo de 8 caracteres automaticamente.
-            </div>
-          </div>
-
-          <!-- Botões de Ação -->
-          <div class="form-actions d-flex justify-content-end gap-2 pt-3 border-top">
-            <button
-              type="button"
-              class="btn btn-outline-secondary"
-              (click)="onCancel()"
-              [disabled]="isLoading"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              class="btn btn-primary submit-btn"
-              [disabled]="urlForm.invalid || isLoading"
-            >
-              @if (isLoading) {
-                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                <span>Salvando link...</span>
-              } @else {
-                <i class="fa fa-check me-2" aria-hidden="true"></i>
-                <span>Criar Link</span>
-              }
-            </button>
-          </div>
-        </form>
+    <!-- Código Customizado (Opcional) -->
+    <div class="form-field">
+      <label for="customName" class="form-label fw-semibold">
+        Código Personalizado <span class="text-muted fw-normal">(Opcional)</span>
+      </label>
+      <div class="input-group">
+        <span class="input-group-text text-muted">/r/</span>
+        <input
+          type="text"
+          id="customName"
+          name="customName"
+          class="form-control"
+          [(ngModel)]="customName"
+          placeholder="meu-link-customizado"
+          maxlength="50"
+          [disabled]="isLoading"
+        />
+      </div>
+      <div class="form-text">
+        Deixe em branco para gerar um código aleatório automático.
       </div>
     </div>
-  </div>
-</app-user-page-component>
+
+    <!-- Botões de Ação -->
+    @if (isAuthenticated) {
+      <div class="form-actions d-flex justify-content-end gap-2 pt-3 border-top">
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          (click)="onCancel()"
+          [disabled]="isLoading"
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          class="btn btn-primary submit-btn"
+          [disabled]="urlForm.invalid || isLoading"
+        >
+          @if (isLoading) {
+            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            <span>Salvando link...</span>
+          } @else {
+            <i class="fa fa-check me-2" aria-hidden="true"></i>
+            <span>Criar Link</span>
+          }
+        </button>
+      </div>
+    } @else {
+      <div class="public-submit">
+        <button
+          type="submit"
+          class="btn btn-primary btn-shorten"
+          [disabled]="urlForm.invalid || isLoading"
+        >
+          @if (isLoading) {
+            <i class="fa fa-spinner fa-spin me-2" aria-hidden="true"></i>
+            <span>Encurtando link...</span>
+          } @else {
+            <i class="fa fa-link me-2" aria-hidden="true"></i>
+            <span>Encurtar Link</span>
+          }
+        </button>
+      </div>
+    }
+  </form>
+</ng-template>
+
+@if (isAuthenticated) {
+  <app-user-page-component>
+    <div class="url-form-container">
+      <app-page-title
+        title="Criar Novo Link"
+        subtitle="Encurte uma URL longa e compartilhe de forma simples e rápida"
+        backButtonText="Voltar para a listagem"
+        (backClick)="onCancel()"
+      ></app-page-title>
+
+      @if (errorMessage) {
+        <div class="alert alert-danger d-flex align-items-center my-3" role="alert">
+          <i class="fa fa-exclamation-circle me-2" aria-hidden="true"></i>
+          <div>{{ errorMessage }}</div>
+        </div>
+      }
+
+      <div class="card form-card shadow-sm">
+        <div class="card-body p-4">
+          <ng-container *ngTemplateOutlet="linkFormTemplate"></ng-container>
+        </div>
+      </div>
+    </div>
+  </app-user-page-component>
+} @else {
+  <section class="page-public-shortener">
+    <div class="shortener-container">
+      <div class="shortener-logo">
+        <div class="logo-icon">
+          <i class="fa fa-link" aria-hidden="true"></i>
+        </div>
+        <h1 class="brand-title">Encurte seu link</h1>
+        <p class="brand-subtitle">
+          Encurte e compartilhe URLs em segundos, sem precisar de login
+        </p>
+      </div>
+
+      @if (errorMessage) {
+        <div class="alert alert-danger" role="alert">
+          <i class="fa fa-exclamation-circle me-2" aria-hidden="true"></i>
+          <span>{{ errorMessage }}</span>
+        </div>
+      }
+
+      @if (createdUrl) {
+        <div class="result-card" role="status" aria-live="polite">
+          <div class="result-header">
+            <div class="result-status">
+              <i class="fa fa-check-circle me-2" aria-hidden="true"></i>
+              <span>Link encurtado com sucesso!</span>
+            </div>
+            <span class="result-code-badge">/{{ createdUrl.name }}</span>
+          </div>
+
+          <div class="result-url-box">
+            <a
+              [href]="createdUrl.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="result-short-url"
+              [title]="createdUrl.url"
+            >
+              {{ createdUrl.url }}
+            </a>
+
+            <div class="result-actions">
+              <button
+                type="button"
+                class="btn-copy-result"
+                [class.copied]="copied"
+                (click)="copyShortUrl()"
+              >
+                <i
+                  class="fa me-1"
+                  [class.fa-copy]="!copied"
+                  [class.fa-check]="copied"
+                  aria-hidden="true"
+                ></i>
+                <span>{{ copied ? 'Copiado!' : 'Copiar' }}</span>
+              </button>
+              <a
+                [href]="createdUrl.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-open-result"
+                title="Abrir link no navegador"
+              >
+                <i class="fa fa-external-link" aria-hidden="true"></i>
+              </a>
+            </div>
+          </div>
+
+          <div class="result-destination" [title]="createdUrl.external_url">
+            <span class="destination-label">Destino:</span>
+            <span class="destination-url">{{ createdUrl.external_url }}</span>
+          </div>
+
+          <button type="button" class="btn-shorten-another" (click)="createAnother()">
+            <i class="fa fa-plus me-2" aria-hidden="true"></i>
+            <span>Encurtar outro link</span>
+          </button>
+        </div>
+      } @else {
+        <div class="public-form-wrapper">
+          <ng-container *ngTemplateOutlet="linkFormTemplate"></ng-container>
+        </div>
+      }
+
+      <div class="public-footer-cta">
+        <div class="form-divider">
+          <span>gerencie seus links</span>
+        </div>
+        <div class="cta-actions">
+          <button type="button" class="btn-cta-login" (click)="goToLogin()">
+            <i class="fa fa-sign-in me-2" aria-hidden="true"></i>
+            <span>Entrar</span>
+          </button>
+          <button type="button" class="btn-cta-register" (click)="goToRegister()">
+            <i class="fa fa-user-plus me-2" aria-hidden="true"></i>
+            <span>Criar conta</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+}

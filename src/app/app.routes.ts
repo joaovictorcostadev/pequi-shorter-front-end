@@ -10,14 +10,15 @@ import { authGuard } from './core/guards/auth.guard';
 import { loginGuard } from './core/guards/login.guard';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  { path: '', redirectTo: 'links/create', pathMatch: 'full' },
   { path: 'login', component: LoginComponent, canActivate: [loginGuard] },
   { path: 'register', component: RegisterComponent, canActivate: [loginGuard] },
   { path: 'home', component: HomeComponent, canActivate: [authGuard] },
   { path: 'links', component: UrlListComponent, canActivate: [authGuard] },
-  { path: 'links/create', component: UrlFormComponent, canActivate: [authGuard] },
+  { path: 'links/create', component: UrlFormComponent },
   { path: 'url-form', redirectTo: 'links/create' },
+  { path: 'shorten', redirectTo: 'links/create' },
   { path: 'stats', component: StatsListComponent, canActivate: [authGuard] },
   { path: 'stats/:id', component: StatsDetailComponent, canActivate: [authGuard] },
-  { path: '**', redirectTo: 'login' },
+  { path: '**', redirectTo: 'links/create' },
 ];

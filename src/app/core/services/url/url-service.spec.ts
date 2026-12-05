@@ -25,7 +25,7 @@ describe('UrlService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should fetch user urls and cache userId if present', () => {
+  it('should fetch user urls with credentials', () => {
     const mockList: UrlListResponse = {
       code: 201,
       message: 'Urls found!',
@@ -50,13 +50,10 @@ describe('UrlService', () => {
     expect(req.request.withCredentials).toBe(true);
 
     req.flush(mockList);
-
     expect(result).toEqual(mockList);
-    expect(service.getUserId()).toBe(42);
   });
 
-  it('should send post request to create url with withCredentials', () => {
-    service.setUserId(42);
+  it('should send post request to create url publicly without user_id', () => {
     const mockCreated: UrlResponse = {
       code: 200,
       message: 'Url created!',
@@ -64,7 +61,7 @@ describe('UrlService', () => {
         id: 2,
         name: 'custom',
         external_url: 'https://example.com/long',
-        user_id: 42,
+        user_id: null,
         url: 'http://localhost:8000/r/custom',
       },
     };
@@ -82,11 +79,32 @@ describe('UrlService', () => {
     expect(req.request.body).toEqual({
       external_url: 'https://example.com/long',
       name: 'custom',
-      user_id: 42,
     });
+    expect('user_id' in req.request.body).toBe(false);
 
     req.flush(mockCreated);
     expect(result).toEqual(mockCreated);
+  });
+
+  it('should omit name when creating url without custom code', () => {
+    const mockCreated: UrlResponse = {
+      code: 200,
+      message: 'Url created!',
+      data: {
+        id: 3,
+        name: 'abc12345',
+        external_url: 'https://example.com/auto',
+        url: 'http://localhost:8000/r/abc12345',
+      },
+    };
+
+    service.createUrl({ external_url: 'https://example.com/auto' }).subscribe();
+
+    const req = httpTesting.expectOne(`${environment.apiUrl}/url/save`);
+    expect(req.request.body).toEqual({
+      external_url: 'https://example.com/auto',
+    });
+    req.flush(mockCreated);
   });
 
   it('should send delete request for a specific url', () => {
