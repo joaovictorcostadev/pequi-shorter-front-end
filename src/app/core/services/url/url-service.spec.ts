@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { UrlService } from './url-service';
-import { UrlListResponse, UrlResponse } from '../../models/url.model';
+import { UrlListResponse, UrlResponse, UrlUserStatsList } from '../../models/url.model';
 import { environment } from '../../../../environments/environment';
 
 describe('UrlService', () => {
@@ -131,5 +131,28 @@ describe('UrlService', () => {
 
     req.flush(mockDeleted);
     expect(result).toEqual(mockDeleted);
+  });
+
+  it('should fetch url stats with credentials', () => {
+    const mockStats: UrlUserStatsList = {
+      code: 200,
+      message: 'Stats found!',
+      data: [
+        { url_id: 1, access_total: 15 },
+        { url_id: 2, access_total: 0 },
+      ],
+    };
+
+    let result: UrlUserStatsList | undefined;
+    service.getUrlUserStats().subscribe((res) => {
+      result = res;
+    });
+
+    const req = httpTesting.expectOne(`${environment.apiUrl}/url/stats`);
+    expect(req.request.method).toBe('GET');
+    expect(req.request.withCredentials).toBe(true);
+
+    req.flush(mockStats);
+    expect(result).toEqual(mockStats);
   });
 });

@@ -17,5 +17,11 @@ export interface ApiResponse<T> {
   data: T;
 }
 
+export interface UrlUserStats {
+  url_id: number;
+  access_total: number;
+}
+
 export type UrlListResponse = ApiResponse<UrlDtoResponse[]>;
 export type UrlResponse = ApiResponse<UrlDtoResponse>;
+export type UrlUserStatsList = ApiResponse<UrlUserStats[]>;

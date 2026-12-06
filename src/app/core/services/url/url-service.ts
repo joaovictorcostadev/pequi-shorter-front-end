@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { UrlDtoRequest, UrlListResponse, UrlResponse } from '../../models/url.model';
+import { UrlDtoRequest, UrlListResponse, UrlResponse, UrlUserStatsList } from '../../models/url.model';
 import { UrlAccessListResponse } from '../../models/url-access.model';
 
 @Injectable({
@@ -38,6 +38,12 @@ export class UrlService {
 
   getUrlAccess(id: number): Observable<UrlAccessListResponse> {
     return this.http.get<UrlAccessListResponse>(`${this.baseUrl}/url/${id}/access`, {
+      withCredentials: true,
+    });
+  }
+
+  getUrlUserStats(): Observable<UrlUserStatsList> {
+    return this.http.get<UrlUserStatsList>(`${this.baseUrl}/url/stats`, {
       withCredentials: true,
     });
   }
