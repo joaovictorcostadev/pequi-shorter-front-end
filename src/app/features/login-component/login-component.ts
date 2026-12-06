@@ -43,6 +43,10 @@ export class LoginComponent implements OnInit {
     this.router.navigate(['/register']);
   }
 
+  goToPublicShortener(): void {
+    this.router.navigate(['/links/create']);
+  }
+
   onLogin(): void {
     this.errorMessage = '';
     this.successMessage = '';

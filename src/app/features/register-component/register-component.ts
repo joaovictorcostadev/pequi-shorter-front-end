@@ -118,4 +118,8 @@ export class RegisterComponent {
   goToLogin(): void {
     this.router.navigate(['/login']);
   }
+
+  goToPublicShortener(): void {
+    this.router.navigate(['/links/create']);
+  }
 }

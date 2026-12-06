@@ -203,6 +203,25 @@
                         color: var(--primary-hover, #181f47);
                     }
                 }
+
+                .btn-public-link {
+                    margin-top: 0.9rem;
+                    background: transparent;
+                    border: none;
+                    padding: 0.25rem 0.5rem;
+                    color: var(--secondary-color);
+                    font-size: 0.875rem;
+                    font-weight: 600;
+                    cursor: pointer;
+                    display: inline-flex;
+                    align-items: center;
+                    transition: color 0.2s ease;
+
+                    &:hover {
+                        color: var(--primary-color);
+                        text-decoration: underline;
+                    }
+                }
             }
         }
     }
